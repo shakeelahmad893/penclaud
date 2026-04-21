@@ -1,0 +1,60 @@
+# OpenClaw Pentest Edition - Kali Linux Environment
+FROM kalilinux/kali-rolling:latest
+
+# Set environment variables
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+
+# Install core dependencies and security tools
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    nodejs \
+    npm \
+    wget \
+    gnupg \
+    nmap \
+    sqlmap \
+    gobuster \
+    exploitdb \
+    nikto \
+    python3 \
+    python3-pip \
+    libnss3 \
+    libnspr4 \
+    libatk1.0-0 \
+    libatk-bridge2.0-0 \
+    libcups2 \
+    libdrm2 \
+    libxkbcommon0 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxfixes3 \
+    libxrandr2 \
+    libgbm1 \
+    libpango-1.0-0 \
+    libcairo2 \
+    libasound2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install pnpm
+RUN npm install -g pnpm
+
+# Set working directory
+WORKDIR /app
+
+# Copy project files
+COPY . .
+
+# Install dependencies
+RUN pnpm install
+
+# Build the project
+RUN pnpm build
+
+# Expose the gateway port
+EXPOSE 18789
+
+# Entry point
+CMD ["pnpm", "gateway"]
